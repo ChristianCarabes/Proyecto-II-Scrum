@@ -1,23 +1,22 @@
-import logo from './logo.svg';
+import React from 'react';
 import './App.css';
+import LoginForm from './components/LoginForm';
 
 function App() {
+  const handleLogin = (status) => {
+    console.log("¿Sesión iniciada?", status);
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      
+      <nav style={{ padding: '20px', backgroundColor: '#282c34', color: 'white' }}>
+        <h1>Mi Proyecto Web - Sprint 1</h1>
+      </nav>
+      
+      <main style={{ marginTop: '40px' }}>
+        <LoginForm onLogin={handleLogin} />
+      </main>
     </div>
   );
 }
