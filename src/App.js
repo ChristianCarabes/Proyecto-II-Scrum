@@ -1,90 +1,110 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import './App.css';
-import LoginForm from './components/LoginForm';
-
 
 const Dashboard = () => {
   const [cartCount, setCartCount] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [category, setCategory] = useState("Todos");
+  const [showAviso, setShowAviso] = useState(false); // SI-5
 
   
-  const addToCart = () => setCartCount(prev => prev + 1);
+  const products = [
+    { id: 1, name: "Licencia Windows 11", cat: "Software", price: 450 },
+    { id: 2, name: "Router Cisco ISR", cat: "Hardware", price: 8500 },
+    { id: 3, name: "Cable Consola USB", cat: "Hardware", price: 250 },
+    { id: 4, name: "Antivirus Pro", cat: "Software", price: 600 },
+  ];
 
-  return (
-    <div style={{ padding: '20px', textAlign: 'left', maxWidth: '800px', margin: '0 auto' }}>
-      <h2>Panel de Control - Seguimiento de Sprints</h2>
-      
-      <section style={{ marginBottom: '30px', border: '1px solid #ddd', padding: '15px', borderRadius: '8px' }}>
-        <h3>🚀 Sprint 1: Core de Ventas</h3>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-          {/* SI-2: Carrito */}
-          <div style={{ background: '#f4f4f4', padding: '15px', borderRadius: '5px', flex: 1 }}>
-            <h4>SI-2: Carrito</h4>
-            <p>Productos: <strong>{cartCount}</strong></p>
-            <button onClick={addToCart}>Añadir Producto</button>
-          </div>
+  
+  const filteredProducts = useMemo(() => {
+    return products.filter(p => 
+      p.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      (category === "Todos" || p.cat === category)
+    );
+  }, [searchTerm, category]);
 
-          
-          <div style={{ background: '#e1f5fe', padding: '15px', borderRadius: '5px', flex: 1 }}>
-            <h4>SI-1: Checkout</h4>
-            <button 
-              disabled={cartCount === 0} 
-              onClick={() => alert('Procesando pago seguro... (Simulación SI-1)')}
-            >
-              Proceder al Pago
-            </button>
-            {cartCount === 0 && <p style={{fontSize: '12px', color: 'gray'}}>Añade algo al carrito para pagar</p>}
-          </div>
-        </div>
-      </section>
-
-      <section style={{ opacity: 0.6 }}>
-        <h3>📅 Sprint 2: Catálogo y Avisos (Pendiente)</h3>
-        <p>• SI-3 Navegación | • SI-4 Buscador | • SI-5 Avisos</p>
-      </section>
-    </div>
-  );
-};
-
-function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-
-  const handleLogin = (status) => {
-    setIsLoggedIn(status);
-    console.log("Sesión iniciada correctamente.");
+  const handleAddToCart = () => {
+    setCartCount(prev => prev + 1);
+    
+    setShowAviso(true);
+    setTimeout(() => setShowAviso(false), 3000);
   };
 
   return (
-    <div className="App">
-      <nav style={{ 
-        padding: '10px 20px', 
-        backgroundColor: '#1d3557', 
-        color: 'white', 
-        display: 'flex', 
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <h1 style={{ fontSize: '1.2rem' }}>E-Commerce Unidad II</h1>
-        {isLoggedIn && (
-          <button 
-            onClick={() => setIsLoggedIn(false)}
-            style={{ backgroundColor: '#e63946', color: 'white', border: 'none', padding: '5px 10px', cursor: 'pointer' }}
-          >
-            Cerrar Sesión
-          </button>
-        )}
-      </nav>
+    <div style={{ padding: '20px', textAlign: 'left', maxWidth: '900px', margin: '0 auto' }}>
       
-      <main style={{ marginTop: '20px' }}>
-        {!isLoggedIn ? (
-          <div style={{ marginTop: '50px' }}>
-            <LoginForm onLogin={handleLogin} />
+      
+      {showAviso && (
+        <div style={{ 
+          backgroundColor: '#4caf50', color: 'white', padding: '10px', 
+          borderRadius: '5px', marginBottom: '15px', textAlign: 'center',
+          animation: 'fadeIn 0.5s'
+        }}>
+          ¡Producto añadido con éxito al carrito!
+        </div>
+      )}
+
+      <h2>Panel de Control - Gestión de E-Commerce</h2>
+      
+      
+      <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '20px' }}>
+        
+        
+        <aside>
+          <div style={{ background: '#f4f4f4', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
+            <h4>🛒 Mi Carrito (SI-2)</h4>
+            <p>Items: <strong>{cartCount}</strong></p>
+            <button 
+              disabled={cartCount === 0}
+              onClick={() => alert('SI-1: Redirigiendo a pasarela de pago segura...')}
+              style={{ width: '100%', padding: '10px', cursor: cartCount > 0 ? 'pointer' : 'not-allowed' }}
+            >
+              Finalizar Compra (SI-1)
+            </button>
           </div>
-        ) : (
-          <Dashboard />
-        )}
-      </main>
+        </aside>
+
+        
+        <section>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
+            
+            <nav style={{ display: 'flex', gap: '5px' }}>
+              {["Todos", "Software", "Hardware"].map(cat => (
+                <button 
+                  key={cat}
+                  onClick={() => setCategory(cat)}
+                  style={{ 
+                    backgroundColor: category === cat ? '#1d3557' : '#ddd',
+                    color: category === cat ? 'white' : 'black',
+                    border: 'none', padding: '5px 12px', borderRadius: '15px', cursor: 'pointer'
+                  }}
+                >
+                  {cat}
+                </button>
+              ))}
+            </nav>
+
+            
+            <input 
+              type="text" 
+              placeholder="Buscar producto... (SI-4)" 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ padding: '8px', borderRadius: '5px', border: '1px solid #ccc' }}
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            {filteredProducts.map(p => (
+              <div key={p.id} style={{ border: '1px solid #eee', padding: '10px', borderRadius: '5px' }}>
+                <h5>{p.name}</h5>
+                <p style={{ fontSize: '14px' }}>${p.price} MXN</p>
+                <button onClick={handleAddToCart} style={{ fontSize: '12px' }}>Añadir</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
-}
-
-export default App;
+};
